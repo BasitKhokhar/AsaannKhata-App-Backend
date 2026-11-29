@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { rateLimit } = require('express-rate-limit');
-const { register, adminLogin, adminRefresh, updateAdminPassword, requestPasswordReset, resetPassword } = require('../controllers/authController');
+const { register, adminLogin, adminRefresh, updateAdminPassword, requestPasswordReset, resetPassword, exportAdminData } = require('../controllers/authController');
 const { registerSuperAdmin, superAdminLogin, superAdminRefresh, updateSuperAdminPassword } = require('../controllers/superAdminController');
 const { verifyAdminToken, verifySuperAdminToken } = require('../middleware/authMiddleware');
 const max = Number(process.env.AUTH_RATE_LIMIT_MAX);
@@ -15,6 +15,7 @@ router.post('/admin/refresh', adminRefresh);
 router.post('/admin/password-reset/request', requestPasswordReset);
 router.post('/admin/password-reset/confirm', resetPassword);
 router.put('/admin/update-password', verifyAdminToken, updateAdminPassword);
+router.get('/admin/export-data', verifyAdminToken, exportAdminData);
 
 // Superadmin (platform) auth
 router.post('/superadmin/register', registerSuperAdmin);

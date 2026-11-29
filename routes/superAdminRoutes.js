@@ -28,6 +28,12 @@ router.get('/payments', platform.payments);
 router.get('/rewards', platform.rewards);
 router.get('/support-requests', platform.supportRequests);
 router.patch('/support-requests/:id', support.updateStatus);
+router.get('/support-content/faqs', support.listFaqs);
+router.post('/support-content/faqs', support.createFaq);
+router.put('/support-content/faqs/:id', support.updateFaq);
+router.delete('/support-content/faqs/:id', support.deleteFaq);
+router.get('/support-content/contact', support.getContact);
+router.put('/support-content/contact', support.updateContact);
 
 // Remote home-popup campaigns. Only superadmins can manage them.
 router.get('/app-popups', engagement.list);

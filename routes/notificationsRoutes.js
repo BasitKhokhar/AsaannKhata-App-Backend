@@ -16,6 +16,7 @@ router.post('/register-token', verifyAdminToken, notificationsController.registe
 router.delete('/remove-token', verifyAdminToken, notificationsController.removeToken);
 
 router.use(verifyAdminToken, tenantContext, resolveEntitlement);
+router.get('/support-info', supportController.info);
 router.post('/support-requests', supportController.create);
 router.get('/', notificationsController.list);
 router.get('/unread-count', notificationsController.unreadCount);

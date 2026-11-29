@@ -707,6 +707,25 @@ model SupportRequest {
   @@index([status, createdAt])
 }
 
+model SupportContact {
+  id        Int      @id @default(1)
+  email     String?  @db.VarChar(191)
+  phone     String?  @db.VarChar(40)
+  updatedAt DateTime @updatedAt
+}
+
+model SupportFaq {
+  id        Int      @id @default(autoincrement())
+  question  String   @db.VarChar(240)
+  answer    String   @db.Text
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
 // Remote home-screen content. The mobile app renders a fixed native layout;
 // server-provided HTML and scripts are never accepted.
 model AppPopup {

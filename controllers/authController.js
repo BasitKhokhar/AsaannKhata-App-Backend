@@ -240,3 +240,66 @@ exports.resetPassword = async (req, res) => {
         return res.status(500).json({ message: 'Unable to reset password' });
     }
 };
+
+// Self-service account export. Every query is constrained by the authenticated
+// admin ID; shop IDs are derived from that account rather than accepted from
+// the client, so a user cannot request another tenant's records.
+exports.exportAdminData = async (req, res) => {
+    const adminId = req.admin.id;
+    try {
+        const [admin, shops, subscriptions, notifications, supportRequests, pushInstallations, adCoinTransactions] = await Promise.all([
+            prisma.admin.findUnique({
+                where: { id: adminId },
+                select: { id: true, name: true, email: true, phone: true, isActive: true, adCoins: true, syncUnlockExpiresAt: true, createdAt: true, updatedAt: true },
+            }),
+            prisma.shop.findMany({ where: { adminId }, include: { shopType: true } }),
+            prisma.userSubscription.findMany({ where: { adminId }, include: { plan: true, payments: true }, orderBy: { createdAt: 'asc' } }),
+            prisma.notification.findMany({ where: { adminId }, orderBy: { createdAt: 'asc' } }),
+            prisma.supportRequest.findMany({ where: { adminId }, orderBy: { createdAt: 'asc' } }),
+            prisma.pushInstallation.findMany({ where: { adminId }, select: { id: true, installationId: true, deviceName: true, platform: true, isActive: true, lastSeenAt: true, tokenUpdatedAt: true, createdAt: true, updatedAt: true }, orderBy: { createdAt: 'asc' } }),
+            prisma.adCoinTransaction.findMany({ where: { adminId }, orderBy: { createdAt: 'asc' } }),
+        ]);
+
+        if (!admin) return res.status(404).json({ message: 'Account not found' });
+        const shopIds = shops.map((shop) => shop.id);
+        const shopWhere = shopIds.length ? { shopId: { in: shopIds } } : { shopId: -1 };
+
+        const [categories, products, productBarcodes, bills, stockTransactions, customers, customerPayments, expenses, devices, receiptProfiles] = await Promise.all([
+            prisma.category.findMany({ where: shopWhere, orderBy: { createdAt: 'asc' } }),
+            prisma.product.findMany({ where: shopWhere, orderBy: { createdAt: 'asc' } }),
+            prisma.productBarcode.findMany({ where: shopWhere }),
+            prisma.bill.findMany({ where: shopWhere, include: { items: true }, orderBy: { createdAt: 'asc' } }),
+            prisma.stockTransaction.findMany({ where: shopWhere, orderBy: { createdAt: 'asc' } }),
+            prisma.customer.findMany({ where: shopWhere, orderBy: { createdAt: 'asc' } }),
+            prisma.customerPayment.findMany({ where: shopWhere, orderBy: { createdAt: 'asc' } }),
+            prisma.expense.findMany({ where: shopWhere, orderBy: { createdAt: 'asc' } }),
+            prisma.device.findMany({ where: shopWhere, select: { id: true, shopId: true, deviceId: true, deviceName: true, platform: true, isActive: true, lastSeenAt: true, lastSyncAt: true, createdAt: true } }),
+            prisma.receiptProfile.findMany({ where: shopWhere }),
+        ]);
+
+        return res.json({
+            schemaVersion: 1,
+            exportedAt: new Date().toISOString(),
+            account: admin,
+            shops,
+            categories,
+            products,
+            productBarcodes,
+            bills,
+            stockTransactions,
+            customers,
+            customerPayments,
+            expenses,
+            receiptProfiles,
+            devices,
+            subscriptions,
+            adCoinTransactions,
+            notifications,
+            supportRequests,
+            pushInstallations,
+        });
+    } catch (error) {
+        console.error('Admin data export error:', error);
+        return res.status(500).json({ message: 'Unable to prepare account data export' });
+    }
+};
