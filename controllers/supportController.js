@@ -1,6 +1,6 @@
 const prisma = require('../prisma/client');
 
-const CATEGORIES = new Set(['app_bug', 'general_question', 'billing', 'account', 'feature_request', 'privacy', 'delete_account', 'other']);
+const CATEGORIES = new Set(['app_bug', 'general_question', 'billing', 'account', 'feature_request', 'privacy', 'delete_account', 'play_store_policy', 'play_store_data_safety', 'play_store_permissions', 'play_store_billing', 'play_store_app_content', 'other']);
 
 exports.info = async (req, res) => {
     try {

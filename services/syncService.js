@@ -131,6 +131,34 @@ async function pullChanges(tenant, sinceIso) {
 //   { clientId, serverId?, status: 'created'|'updated'|'deleted'|'conflict'|'error', error? }
 // ----------------------------------------------------------------------------
 
+async function pushShops(tenant, deviceId, operations) {
+    const results = [];
+    for (const op of operations || []) {
+        try {
+            const shopId = Number(op.clientId);
+            const existing = await prisma.shop.findFirst({ where: { id: shopId, adminId: tenant.adminId } });
+            if (!existing || shopId !== tenant.shopId) throw new Error('Shop not found for this account');
+            if (op.operationType === 'DELETE') throw new Error('Shop deletion is not supported by sync');
+
+            const p = op.payload || {};
+            const conflict = !!op.baseUpdatedAt && new Date(op.baseUpdatedAt) < existing.updatedAt;
+            await prisma.shop.update({
+                where: { id: existing.id },
+                data: {
+                    name: p.name,
+                    address: p.address || null,
+                    phone: p.phone || null,
+                    logo: p.logo || null,
+                },
+            });
+            results.push({ clientId: op.clientId, serverId: existing.id, status: conflict ? 'conflict' : 'updated' });
+        } catch (err) {
+            results.push({ clientId: op.clientId, status: 'error', error: err.message });
+        }
+    }
+    return results;
+}
+
 async function pushCategories(tenant, deviceId, operations) {
     const results = [];
 
@@ -559,6 +587,7 @@ async function getSyncStatus(tenant, entitlement) {
 module.exports = {
     registerDevice,
     pullChanges,
+    pushShops,
     pushCategories,
     pushProducts,
     pushStockAdjustments,

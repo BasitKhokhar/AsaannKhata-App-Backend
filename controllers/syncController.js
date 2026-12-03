@@ -48,6 +48,7 @@ function makePushHandler(fn) {
 }
 
 exports.pushCategories = makePushHandler(syncService.pushCategories);
+exports.pushShops = makePushHandler(syncService.pushShops);
 exports.pushProducts = makePushHandler(syncService.pushProducts);
 exports.pushStockAdjustments = makePushHandler(syncService.pushStockAdjustments);
 exports.pushBills = makePushHandler(syncService.pushBills);

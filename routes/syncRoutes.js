@@ -27,6 +27,7 @@ router.get('/status', syncController.status);
 router.get('/pull', requireDeviceRegistered, syncController.pull);
 router.post('/images/upload', requireDeviceRegistered, requireSyncQuota, productImageUpload.single('image'), syncController.uploadImage);
 router.post('/push/categories', requireDeviceRegistered, requireSyncQuota, syncController.pushCategories);
+router.post('/push/shops', requireDeviceRegistered, requireSyncQuota, syncController.pushShops);
 router.post('/push/products', requireDeviceRegistered, requireSyncQuota, syncController.pushProducts);
 router.post('/push/stock-adjustments', requireDeviceRegistered, requireSyncQuota, syncController.pushStockAdjustments);
 router.post('/push/bills', requireDeviceRegistered, requireSyncQuota, syncController.pushBills);
