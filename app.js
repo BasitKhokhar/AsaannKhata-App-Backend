@@ -21,6 +21,7 @@ const webhookRoutes = require('./routes/webhookRoutes');
 const syncRoutes = require('./routes/syncRoutes');
 const adsRoutes = require('./routes/adsRoutes');
 const notificationsRoutes = require('./routes/notificationsRoutes');
+const tutorialImageRoutes = require('./routes/tutorialImageRoutes');
 const engagementRoutes = require('./routes/engagementRoutes');
 
 const app = express();
@@ -63,6 +64,7 @@ app.use('/webhooks', webhookRoutes);
 app.use('/sync', syncRoutes);
 app.use('/ads', adsRoutes);
 app.use('/notifications', notificationsRoutes);
+app.use('/tutorial-images', tutorialImageRoutes);
 app.use('/engagement', engagementRoutes);
 
 app.get('/', (req, res) => res.json({ name: 'AsaanKhata API', status: 'ok' }));

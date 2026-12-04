@@ -95,6 +95,18 @@ Migration `20261115010000_liquid_stock` adds `LIQUID` to the stock enum, stores 
 
 The receipt endpoint uses optimistic profile versions; HTTP 409 requires user resolution. Older product clients preserve omitted barcode fields. Receipt settings accept 50/55/58/80 mm and A4, while hardware connection preferences stay on the phone. This change has not applied any live migration.
 
+## Stock mode tutorial images (2026-12-04)
+
+Migration `20261204000000_stock_mode_tutorial_images` creates and seeds the
+`StockModeTutorialImage` catalog for QUANTITY, AREA, LENGTH, PACK, LIQUID and
+WEIGHT. Superadmins manage each image URL and ordering with
+`GET /superadmin/stock-mode-tutorial-images` and
+`PUT /superadmin/stock-mode-tutorial-images/:stockType` (HTTPS URLs only;
+set `isActive: false` to disable a guide). Signed-in mobile clients fetch the
+ordered catalog from `GET /tutorial-images/stock-modes`. Run `npx prisma migrate
+deploy` and `npx prisma generate` before deploying this API. No live migration
+has been applied by this change.
+
 ## Support requests (2026-11-23)
 
 Migration `20261123000000_support_requests` creates the tenant-linked

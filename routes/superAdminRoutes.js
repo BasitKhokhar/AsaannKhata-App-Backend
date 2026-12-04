@@ -14,6 +14,9 @@ const platform = require('../controllers/platformDashboardController');
 const engagement = require('../controllers/engagementController');
 const support = require('../controllers/supportController');
 
+const tutorialImages = require('../controllers/tutorialImageController');
+const imageUpload = require('../middleware/imageUpload');
+
 router.use(verifySuperAdminToken);
 
 // Platform console reads. Keep these behind the superadmin role gate; none
@@ -36,6 +39,11 @@ router.get('/support-content/contact', support.getContact);
 router.put('/support-content/contact', support.updateContact);
 
 // Remote home-popup campaigns. Only superadmins can manage them.
+router.get('/stock-mode-tutorial-images', tutorialImages.listForSuperAdmin);
+router.post('/stock-mode-tutorial-images/:stockType/image', imageUpload.single('image'), tutorialImages.upload);
+router.put('/stock-mode-tutorial-images/:stockType', tutorialImages.save);
+router.delete('/stock-mode-tutorial-images/:stockType', tutorialImages.remove);
+
 router.get('/app-popups', engagement.list);
 router.post('/app-popups', engagement.save);
 router.put('/app-popups/:id', engagement.save);

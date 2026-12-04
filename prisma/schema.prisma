@@ -747,6 +747,16 @@ model AppPopup {
   @@index([active, updatedAt])
 }
 
+model StockModeTutorialImage {
+  stockType  String   @id @db.VarChar(20)
+  imageUrl   String?  @db.Text
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
 model ProductBarcode {
   shopId    Int
   code      String  @db.VarChar(128)
